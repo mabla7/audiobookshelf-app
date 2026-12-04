@@ -17,12 +17,12 @@ internal suspend fun cacheMediaSessionCover(context: Context, bitmap: Bitmap): U
     var file: File? = null
     try {
       if (!directory.exists() && !directory.mkdirs()) error("Could not create artwork cache")
-      val artworkFile = File.createTempFile("cover-", ".png", directory)
-      file = artworkFile
-      artworkFile.outputStream().use { stream ->
-        if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
-          error("Could not encode cover artwork")
-        }
+      val artworkFile = File.createTempFile("cover-", ".jpg", directory)
+       file = artworkFile
+       artworkFile.outputStream().use { stream ->
+         if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 85, stream)) {
+           error("Could not encode cover artwork")
+         }
       }
       FileProvider.getUriForFile(
         context,

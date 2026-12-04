@@ -283,11 +283,11 @@ class PlaybackSession(
           resolveUriAsBitmap(ctx, coverUri)
         }
         bitmap?.let {
-          val bounded = limitMediaSessionCoverBitmap(it)
-          val localUri = cacheMediaSessionCover(ctx, bounded)
-          resolvedCoverBitmap = bounded
-          mediaSessionCoverUri = localUri
-          onArtResolved()
+           val fullArtwork = limitMediaSessionCoverBitmap(it, 800)
+           val localUri = cacheMediaSessionCover(ctx, fullArtwork)
+           resolvedCoverBitmap = limitMediaSessionCoverBitmap(it, 256)
+           mediaSessionCoverUri = localUri
+           onArtResolved()
         }
       } catch (error: CancellationException) {
         throw error
@@ -460,15 +460,15 @@ class PlaybackSession(
   }
 }
 
-/** Three bitmap metadata fields must fit in a single MediaSession Binder transaction. */
-internal fun limitMediaSessionCoverBitmap(bitmap: Bitmap): Bitmap {
+/** Scales cover artwork to fit within [maxEdge] pixels on its longest side. */
+internal fun limitMediaSessionCoverBitmap(bitmap: Bitmap, maxEdge: Int = 256): Bitmap {
   val softwareBitmap =
           if (bitmap.config == Bitmap.Config.ARGB_8888) bitmap
           else bitmap.copy(Bitmap.Config.ARGB_8888, false)
   val longestEdge = maxOf(softwareBitmap.width, softwareBitmap.height)
-  if (longestEdge <= 256) return softwareBitmap
+  if (longestEdge <= maxEdge) return softwareBitmap
 
-  val scale = 256f / longestEdge
+  val scale = maxEdge.toFloat() / longestEdge
   return Bitmap.createScaledBitmap(
           softwareBitmap,
           maxOf(1, (softwareBitmap.width * scale).toInt()),
